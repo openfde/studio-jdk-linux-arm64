@@ -1,4 +1,4 @@
-## JRuby Joni v2.1.16
+## JRuby Joni v2.2.1
 
 ### MIT License
 <pre>
