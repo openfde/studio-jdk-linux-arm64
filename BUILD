@@ -23,7 +23,6 @@ config_setting(
 filegroup(
     name = "mock-jdk17",
     srcs = [
-        "mock-jdk17/jre/lib/annotations.jar",
         "mock-jdk17/jre/lib/rt.jar",
         "mock-jdk17/src.zip",
     ],
@@ -31,22 +30,22 @@ filegroup(
 
 string_flag(
     name = "jdk_bundle_version",
-    build_setting_default = "current",
+    build_setting_default = "21",
     visibility = ["//visibility:private"],
 )
 
 config_setting(
-    name = "current_jdk_bundle_config",
+    name = "jdk_bundle_config_21",
     flag_values = {
-        ":jdk_bundle_version": "current",
+        ":jdk_bundle_version": "21",
     },
     visibility = ["//visibility:private"],
 )
 
 config_setting(
-    name = "next_jdk_bundle_config",
+    name = "jdk_bundle_config_25",
     flag_values = {
-        ":jdk_bundle_version": "next",
+        ":jdk_bundle_version": "25",
     },
     visibility = ["//visibility:private"],
 )
@@ -55,8 +54,8 @@ config_setting(
 alias(
     name = "jdk-bundle",
     actual = select({
-        ":current_jdk_bundle_config": "//prebuilts/studio/jdk/jdk17-runtime:jdk-bundle",
-        ":next_jdk_bundle_config": "//prebuilts/studio/jdk/jbr-next:bundle",
+        ":jdk_bundle_config_21": "//prebuilts/studio/jdk/jbr-next:bundle",
+        ":jdk_bundle_config_25": "//prebuilts/studio/jdk/jbr25:bundle",
     }),
 )
 
@@ -67,23 +66,14 @@ alias(
 
 alias(
     name = "jni_headers",
-    actual = "//prebuilts/studio/jdk/jdk8:jni_headers",
+    actual = "//prebuilts/studio/jdk/jni_headers",
 )
 
 # Compile toolchains
-# TODO test for compile toolchain bytecode version and boolclasspath
 
 string_flag(
     name = "java_compile_toolchain_set",
-    build_setting_default = "jdk17",
-    visibility = ["//visibility:private"],
-)
-
-config_setting(
-    name = "compile_set_jdk17",
-    flag_values = {
-        ":java_compile_toolchain_set": "jdk17",
-    },
+    build_setting_default = "jdk25",
     visibility = ["//visibility:private"],
 )
 
@@ -91,6 +81,14 @@ config_setting(
     name = "compile_set_jdk21",
     flag_values = {
         ":java_compile_toolchain_set": "jdk21",
+    },
+    visibility = ["//visibility:private"],
+)
+
+config_setting(
+    name = "compile_set_jdk25",
+    flag_values = {
+        ":java_compile_toolchain_set": "jdk25",
     },
     visibility = ["//visibility:private"],
 )
@@ -104,46 +102,10 @@ config_setting(
 )
 
 alias(
-    name = "java8_compile_toolchain_definition",
-    actual = select({
-        ":compile_set_jdk17": "//prebuilts/studio/jdk/jdk17:java8_compile_toolchain_definition",
-        ":compile_set_jdk21": "//prebuilts/studio/jdk/jbr-next:java8_compile_toolchain_definition",
-        ":compile_set_native": "//prebuilts/studio/jdk/jdk8:java8_compile_toolchain_definition",
-    }),
-)
-
-alias(
-    name = "java8_compile_toolchain",
-    actual = select({
-        ":compile_set_jdk17": "//prebuilts/studio/jdk/jdk17:java8_compile_toolchain",
-        ":compile_set_jdk21": "//prebuilts/studio/jdk/jbr-next:java8_compile_toolchain",
-        ":compile_set_native": "//prebuilts/studio/jdk/jdk8:java8_compile_toolchain",
-    }),
-)
-
-alias(
-    name = "java11_compile_toolchain_definition",
-    actual = select({
-        ":compile_set_jdk17": "//prebuilts/studio/jdk/jdk17:java11_compile_toolchain_definition",
-        ":compile_set_jdk21": "//prebuilts/studio/jdk/jbr-next:java11_compile_toolchain_definition",
-        ":compile_set_native": "//prebuilts/studio/jdk/jdk11:java11_compile_toolchain_definition",
-    }),
-)
-
-alias(
-    name = "java11_compile_toolchain",
-    actual = select({
-        ":compile_set_jdk17": "//prebuilts/studio/jdk/jdk17:java11_compile_toolchain",
-        ":compile_set_jdk21": "//prebuilts/studio/jdk/jbr-next:java11_compile_toolchain",
-        ":compile_set_native": "//prebuilts/studio/jdk/jdk11:java11_compile_toolchain",
-    }),
-)
-
-alias(
     name = "java17_compile_toolchain_definition",
     actual = select({
-        ":compile_set_jdk17": "//prebuilts/studio/jdk/jdk17:java17_compile_toolchain_definition",
         ":compile_set_jdk21": "//prebuilts/studio/jdk/jbr-next:java17_compile_toolchain_definition",
+        ":compile_set_jdk25": "//prebuilts/studio/jdk/jbr25:java17_compile_toolchain_definition",
         ":compile_set_native": "//prebuilts/studio/jdk/jdk17:java17_compile_toolchain_definition",
     }),
 )
@@ -151,18 +113,40 @@ alias(
 alias(
     name = "java17_compile_toolchain",
     actual = select({
-        ":compile_set_jdk17": "//prebuilts/studio/jdk/jdk17:java17_compile_toolchain",
         ":compile_set_jdk21": "//prebuilts/studio/jdk/jbr-next:java17_compile_toolchain",
+        ":compile_set_jdk25": "//prebuilts/studio/jdk/jbr25:java17_compile_toolchain",
         ":compile_set_native": "//prebuilts/studio/jdk/jdk17:java17_compile_toolchain",
     }),
 )
 
 alias(
     name = "java21_compile_toolchain_definition",
-    actual = "//prebuilts/studio/jdk/jbr-next:java21_compile_toolchain_definition",
+    actual = select({
+        ":compile_set_jdk21": "//prebuilts/studio/jdk/jbr-next:java21_compile_toolchain_definition",
+        ":compile_set_jdk25": "//prebuilts/studio/jdk/jbr25:java21_compile_toolchain_definition",
+        ":compile_set_native": "//prebuilts/studio/jdk/jbr-next:java21_compile_toolchain_definition",
+    }),
 )
 
 alias(
     name = "java21_compile_toolchain",
-    actual = "//prebuilts/studio/jdk/jbr-next:java21_compile_toolchain",
+    actual = select({
+        ":compile_set_jdk21": "//prebuilts/studio/jdk/jbr-next:java21_compile_toolchain",
+        ":compile_set_jdk25": "//prebuilts/studio/jdk/jbr25:java21_compile_toolchain",
+        ":compile_set_native": "//prebuilts/studio/jdk/jbr-next:java21_compile_toolchain",
+    }),
+)
+
+alias(
+    name = "java25_compile_toolchain_definition",
+    actual = select({
+        ":compile_set_jdk25": "//prebuilts/studio/jdk/jbr25:java25_compile_toolchain_definition",
+    }),
+)
+
+alias(
+    name = "java25_compile_toolchain",
+    actual = select({
+        ":compile_set_jdk25": "//prebuilts/studio/jdk/jbr25:java25_compile_toolchain",
+    }),
 )

@@ -3,7 +3,7 @@
 load("@rules_java//java/toolchains:java_runtime.bzl", "java_runtime")
 load("//prebuilts/studio/jdk/bootclasspath:bootclasspath.bzl", _bootclasspath = "bootclasspath")
 
-def prebuilt_java_runtime(version, name, linux_home = "linux", mac_x86_home = "mac", mac_arm64_home = "mac-arm64", windows_home = "win", bootstrap_toolchain = True):
+def prebuilt_java_runtime(version, name, linux_home = "linux", mac_x86_home = "mac", mac_arm64_home = "mac-arm64", windows_home = "win", bootstrap_toolchain = True, visibility = ["//visibility:public"]):
     """Defines a java_runtime target together with filegroup of runtime files and runtime toolchain definitions.
 
     Args:
@@ -14,6 +14,7 @@ def prebuilt_java_runtime(version, name, linux_home = "linux", mac_x86_home = "m
       mac_arm64_home: Path to the Mac arm64 JDK.
       windows_home: Path to the Linux JDK.
       bootstrap_toolchain: wether to create bootstrap toolchain
+      visibility: visibility of the 'jdk_runtime_files' and 'java_runtime' targets.
     """
 
     native.filegroup(
@@ -25,7 +26,7 @@ def prebuilt_java_runtime(version, name, linux_home = "linux", mac_x86_home = "m
             "@platforms//os:linux": native.glob([linux_home + "/**"]),
             "@platforms//os:android": native.glob([linux_home + "/**"]),
         }),
-        visibility = ["//visibility:public"],
+        visibility = visibility,
     )
 
     # used by 'iml_module' rule in tools/base/bazel/bazel.bzl
@@ -46,7 +47,7 @@ def prebuilt_java_runtime(version, name, linux_home = "linux", mac_x86_home = "m
             "@platforms//os:android": linux_home,
         }),
         version = version,
-        visibility = ["//visibility:public"],
+        visibility = visibility,
     )
 
     # Used to contruct compile toolchain with javac from other JDK
